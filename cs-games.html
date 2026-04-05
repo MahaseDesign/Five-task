@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS Games Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   ROOT VARIABLES & RESET
+═══════════════════════════════════════════════ */
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #2a3550;
+  --text: #e8edf5;
+  --muted: #6b7a99;
+  --accent1: #00d4aa;   /* teal */
+  --accent2: #ff6b6b;   /* coral */
+  --accent3: #ffd93d;   /* yellow */
+  --accent4: #a78bfa;   /* purple */
+  --accent5: #38bdf8;   /* sky */
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+  --font-body: 'DM Sans', sans-serif;
+  --radius: 16px;
+  --radius-sm: 8px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════════
+   BACKGROUND GRID DECORATION
+═══════════════════════════════════════════════ */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,212,170,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,170,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ═══════════════════════════════════════════════
+   HUB / SCREENS
+═══════════════════════════════════════════════ */
+.screen { display: none; position: relative; z-index: 1; }
+.screen.active { display: block; }
+
+/* ═══════════════════════════════════════════════
+   HUB SCREEN
+═══════════════════════════════════════════════ */
+#hub {
+  min-height: 100vh;
+  padding: 3rem 1.5rem;
+  max-width: 960px;
+  margin: 0 auto;
+}
+.hub-header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+.hub-header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  color: var(--accent1);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.hub-header h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(135deg, #fff 30%, var(--accent1));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hub-header p {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.25rem;
+}
+.game-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.8rem;
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.game-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.game-card:nth-child(1)::before { background: var(--accent1); }
+.game-card:nth-child(2)::before { background: var(--accent3); }
+.game-card:nth-child(3)::before { background: var(--accent2); }
+.game-card:nth-child(4)::before { background: var(--accent4); }
+.game-card:nth-child(5)::before { background: var(--accent5); }
+
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: #3a4a6a;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+.card-icon {
+  font-size: 2.2rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.card-desc {
+  font-size: 0.875rem;
+  color: var(--muted);
+  line-height: 1.5;
+  margin-bottom: 1.2rem;
+}
+.card-meta {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.pill {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  padding: 3px 10px;
+  border-radius: 100px;
+  background: var(--surface2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.game-card:nth-child(1) .pill.accent { background: rgba(0,212,170,0.1); color: var(--accent1); border-color: rgba(0,212,170,0.3); }
+.game-card:nth-child(2) .pill.accent { background: rgba(255,217,61,0.1); color: var(--accent3); border-color: rgba(255,217,61,0.3); }
+.game-card:nth-child(3) .pill.accent { background: rgba(255,107,107,0.1); color: var(--accent2); border-color: rgba(255,107,107,0.3); }
+.game-card:nth-child(4) .pill.accent { background: rgba(167,139,250,0.1); color: var(--accent4); border-color: rgba(167,139,250,0.3); }
+.game-card:nth-child(5) .pill.accent { background: rgba(56,189,248,0.1); color: var(--accent5); border-color: rgba(56,189,248,0.3); }
+
+/* ═══════════════════════════════════════════════
+   SHARED GAME UI
+═══════════════════════════════════════════════ */
+.game-screen {
+  min-height: 100vh;
+  padding: 2rem 1.5rem;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.game-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.back-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 8px 16px;
+  border-radius: 100px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.back-btn:hover { color: var(--text); border-color: var(--muted); }
+.score-badge {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-radius: 100px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.game-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.progress-bar {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 100px;
+  margin-bottom: 2.5rem;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  border-radius: 100px;
+  transition: width 0.4s ease;
+}
+.question-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  margin-bottom: 1.5rem;
+}
+.question-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.question-text {
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+.code-block {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  background: #0d1117;
+  border: 1px solid #2a3550;
+  border-radius: var(--radius-sm);
+  padding: 1.2rem;
+  margin: 1rem 0;
+  line-height: 1.7;
+  white-space: pre;
+  overflow-x: auto;
+}
+.options-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+.option-btn {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.option-btn:hover:not(:disabled) {
+  border-color: var(--muted);
+  background: #1f2d45;
+}
+.option-btn .opt-letter {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  width: 24px; height: 24px;
+  border-radius: 6px;
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--border);
+}
+.option-btn.correct {
+  border-color: var(--accent1);
+  background: rgba(0,212,170,0.1);
+}
+.option-btn.correct .opt-letter { background: var(--accent1); color: #000; border-color: var(--accent1); }
+.option-btn.wrong {
+  border-color: var(--accent2);
+  background: rgba(255,107,107,0.1);
+}
+.option-btn.wrong .opt-letter { background: var(--accent2); color: #fff; border-color: var(--accent2); }
+
+.feedback-msg {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  padding: 0.8rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+  transition: 0.2s;
+}
+.feedback-msg.good { background: rgba(0,212,170,0.1); color: var(--accent1); }
+.feedback-msg.bad  { background: rgba(255,107,107,0.1); color: var(--accent2); }
+
+.next-btn, .primary-btn {
+  display: block;
+  width: 100%;
+  padding: 1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.15s;
+  margin-top: 0.75rem;
+}
+.next-btn { background: var(--accent1); color: #000; }
+.next-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+/* Results screen */
+.results-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+.results-score {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+}
+.results-label { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.5rem; }
+.results-grade {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  padding: 6px 18px;
+  border-radius: 100px;
+  margin-bottom: 2rem;
+}
+.results-btns { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+.results-btns button {
+  padding: 0.75rem 1.5rem;
+  border-radius: 100px;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: 0.15s;
+  border: 1px solid var(--border);
+}
+.btn-play-again { background: var(--accent1); color: #000; border-color: var(--accent1) !important; }
+.btn-hub { background: transparent; color: var(--muted); }
+.btn-hub:hover { color: var(--text); border-color: var(--muted); }
+
+/* Timer ring */
+.timer-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}
+.timer-ring { position: relative; width: 70px; height: 70px; }
+.timer-ring svg { transform: rotate(-90deg); }
+.timer-ring circle { fill: none; stroke-width: 5; }
+.timer-bg { stroke: var(--surface2); }
+.timer-fg { stroke: var(--accent3); stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.timer-num {
+  position: absolute;
+  inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent3);
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 2 – BINARY BLASTER (input style)
+═══════════════════════════════════════════════ */
+.binary-display {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.decimal-num {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent3);
+}
+.decimal-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin-top: 0.5rem;
+}
+.binary-input-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+  flex-wrap: wrap;
+}
+.bit-box {
+  width: 52px; height: 52px;
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.4rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.1s;
+  user-select: none;
+}
+.bit-box:hover { border-color: var(--accent3); }
+.bit-box.one { background: rgba(255,217,61,0.15); border-color: var(--accent3); color: var(--accent3); }
+.bit-labels {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.bit-label-item {
+  width: 52px;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+.binary-check-btn {
+  background: var(--accent3);
+  color: #000;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 0.9rem 2rem;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 0.5rem;
+  transition: 0.15s;
+}
+.binary-check-btn:hover { opacity: 0.85; }
+
+/* ═══════════════════════════════════════════════
+   GAME 3 – CODE ANAGRAM
+═══════════════════════════════════════════════ */
+.scrambled-word {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1.5rem 0;
+}
+.letter-tile {
+  width: 46px; height: 54px;
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent2);
+  cursor: pointer;
+  transition: 0.1s;
+  user-select: none;
+}
+.letter-tile:hover { transform: translateY(-2px); border-color: var(--accent2); }
+.letter-tile.used { opacity: 0.2; cursor: default; pointer-events: none; transform: none; }
+.answer-slots {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 1rem 0 1.5rem;
+}
+.answer-slot {
+  width: 46px; height: 54px;
+  background: rgba(255,107,107,0.05);
+  border: 2px dashed var(--border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  transition: 0.1s;
+}
+.answer-slot:not(:empty) { border-style: solid; border-color: var(--accent2); background: rgba(255,107,107,0.08); }
+.answer-slot:not(:empty):hover { border-color: var(--accent2); opacity: 0.7; }
+.anagram-hint {
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 1.2rem;
+  font-style: italic;
+}
+.anagram-btns { display: flex; gap: 0.75rem; }
+.anagram-btns button {
+  flex: 1;
+  padding: 0.9rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.btn-clear-ans { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+.btn-clear-ans:hover { border-color: var(--muted); color: var(--text); }
+.btn-submit-ans { background: var(--accent2); border: none; color: #fff; font-weight: 700; }
+.btn-submit-ans:hover { opacity: 0.85; }
+
+/* ═══════════════════════════════════════════════
+   GAME 4 – TRUTH TABLE
+═══════════════════════════════════════════════ */
+.gate-display {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+.gate-name {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--accent4);
+}
+.gate-desc { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+.truth-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  margin-bottom: 1.2rem;
+}
+.truth-table th {
+  background: var(--surface2);
+  padding: 0.7rem 1rem;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  color: var(--accent4);
+  border: 1px solid var(--border);
+}
+.truth-table td {
+  padding: 0.7rem 1rem;
+  text-align: center;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+.truth-table td.input-val { color: var(--muted); }
+.tt-btn {
+  width: 44px; height: 44px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  background: var(--surface2);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text);
+  transition: 0.1s;
+  margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+}
+.tt-btn:hover { border-color: var(--accent4); }
+.tt-btn.selected-1 { background: rgba(167,139,250,0.2); border-color: var(--accent4); color: var(--accent4); }
+.tt-btn.selected-0 { background: rgba(255,107,107,0.1); border-color: var(--accent2); color: var(--accent2); }
+.tt-btn.reveal-correct { background: rgba(0,212,170,0.2); border-color: var(--accent1); color: var(--accent1); }
+.tt-btn.reveal-wrong { background: rgba(255,107,107,0.25); border-color: var(--accent2); color: var(--accent2); }
+.tt-check-btn {
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--accent4);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: white;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.tt-check-btn:hover { opacity: 0.85; }
+
+/* ═══════════════════════════════════════════════
+   GAME 5 – TRACE THE CODE
+═══════════════════════════════════════════════ */
+.trace-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.trace-opt {
+  background: var(--surface2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+  text-align: center;
+  transition: 0.15s;
+}
+.trace-opt:hover:not(:disabled) { border-color: var(--accent5); background: rgba(56,189,248,0.08); }
+.trace-opt.correct { border-color: var(--accent1); background: rgba(0,212,170,0.12); color: var(--accent1); }
+.trace-opt.wrong { border-color: var(--accent2); background: rgba(255,107,107,0.1); color: var(--accent2); }
+
+/* ═══════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.game-screen, #hub { animation: fadeUp 0.35s ease forwards; }
+@keyframes pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.pop { animation: pop 0.25s ease; }
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media (max-width: 520px) {
+  .decimal-num { font-size: 3.5rem; }
+  .bit-box, .bit-label-item { width: 40px; }
+  .bit-box { height: 40px; font-size: 1.1rem; }
+  .letter-tile, .answer-slot { width: 38px; height: 46px; font-size: 1.1rem; }
+  .trace-options { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     HUB
+══════════════════════════════════════════ -->
+<div id="hub" class="screen active">
+  <div class="hub-header">
+    <div class="tag">// computer science</div>
+    <h1>CS GAMES LAB</h1>
+    <p>Five games. One subject. Let's see what you know.</p>
+  </div>
+  <div class="games-grid">
+    <div class="game-card" onclick="startGame('quiz')">
+      <span class="card-icon">⚡</span>
+      <div class="card-title">Quiz Blitz</div>
+      <div class="card-desc">Rapid-fire CS theory questions across data, networks, logic and more.</div>
+      <div class="card-meta">
+        <span class="pill accent">10 questions</span>
+        <span class="pill">Multiple choice</span>
+      </div>
+    </div>
+    <div class="game-card" onclick="startGame('binary')">
+      <span class="card-icon">01</span>
+      <div class="card-title">Binary Blaster</div>
+      <div class="card-desc">Convert decimal numbers to 8-bit binary before the timer runs out.</div>
+      <div class="card-meta">
+        <span class="pill accent">8 rounds</span>
+        <span class="pill">Timed</span>
+      </div>
+    </div>
+    <div class="game-card" onclick="startGame('anagram')">
+      <span class="card-icon">🔤</span>
+      <div class="card-title">Code Anagram</div>
+      <div class="card-desc">Unscramble jumbled CS keywords — from algorithms to protocols.</div>
+      <div class="card-meta">
+        <span class="pill accent">8 words</span>
+        <span class="pill">Spelling</span>
+      </div>
+    </div>
+    <div class="game-card" onclick="startGame('truthtable')">
+      <span class="card-icon">⊕</span>
+      <div class="card-title">Gate Logic</div>
+      <div class="card-desc">Complete the missing outputs in truth tables for logic gates.</div>
+      <div class="card-meta">
+        <span class="pill accent">6 gates</span>
+        <span class="pill">Logic</span>
+      </div>
+    </div>
+    <div class="game-card" onclick="startGame('trace')">
+      <span class="card-icon">🐍</span>
+      <div class="card-title">Trace the Code</div>
+      <div class="card-desc">Read short Python snippets and predict what gets printed.</div>
+      <div class="card-meta">
+        <span class="pill accent">8 snippets</span>
+        <span class="pill">Python</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     GAME 1 – QUIZ BLITZ
+══════════════════════════════════════════ -->
+<div id="screen-quiz" class="screen">
+  <div class="game-screen">
+    <div class="game-topbar">
+      <button class="back-btn" onclick="goHub()">← Hub</button>
+      <span class="game-title" style="color:var(--accent1)">⚡ Quiz Blitz</span>
+      <span class="score-badge" id="quiz-score-badge">0 pts</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="quiz-progress" style="background:var(--accent1);width:0%"></div></div>
+    <div class="question-card">
+      <div class="question-label" style="color:var(--accent1)" id="quiz-q-label">Question 1 of 10</div>
+      <div class="question-text" id="quiz-question">Loading…</div>
+    </div>
+    <div class="options-grid" id="quiz-options"></div>
+    <div class="feedback-msg" id="quiz-feedback" style="display:none"></div>
+    <button class="next-btn" id="quiz-next" style="display:none" onclick="quizNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     GAME 2 – BINARY BLASTER
+══════════════════════════════════════════ -->
+<div id="screen-binary" class="screen">
+  <div class="game-screen">
+    <div class="game-topbar">
+      <button class="back-btn" onclick="goHub()">← Hub</button>
+      <span class="game-title" style="color:var(--accent3)">01 Binary Blaster</span>
+      <span class="score-badge" id="bin-score-badge">0 / 8</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="bin-progress" style="background:var(--accent3);width:0%"></div></div>
+    <div class="timer-wrap">
+      <div class="timer-ring">
+        <svg width="70" height="70" viewBox="0 0 70 70">
+          <circle class="timer-bg" cx="35" cy="35" r="30"/>
+          <circle class="timer-fg" id="bin-timer-circle" cx="35" cy="35" r="30"
+            stroke-dasharray="188.5" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="bin-timer-num">15</div>
+      </div>
+    </div>
+    <div class="binary-display">
+      <div class="decimal-num" id="bin-decimal">128</div>
+      <div class="decimal-label">DECIMAL → 8-BIT BINARY</div>
+    </div>
+    <div class="bit-labels" id="bit-labels"></div>
+    <div class="binary-input-row" id="bit-boxes"></div>
+    <div class="feedback-msg" id="bin-feedback" style="display:none"></div>
+    <button class="binary-check-btn" id="bin-check-btn" onclick="checkBinary()">Check Answer</button>
+    <button class="next-btn" id="bin-next-btn" style="display:none;background:var(--accent3)" onclick="binaryNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     GAME 3 – CODE ANAGRAM
+══════════════════════════════════════════ -->
+<div id="screen-anagram" class="screen">
+  <div class="game-screen">
+    <div class="game-topbar">
+      <button class="back-btn" onclick="goHub()">← Hub</button>
+      <span class="game-title" style="color:var(--accent2)">🔤 Code Anagram</span>
+      <span class="score-badge" id="ana-score-badge">0 / 8</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="ana-progress" style="background:var(--accent2);width:0%"></div></div>
+    <div class="question-card">
+      <div class="question-label" style="color:var(--accent2)" id="ana-q-label">Word 1 of 8</div>
+      <div class="anagram-hint" id="ana-hint">Hint: …</div>
+    </div>
+    <div class="scrambled-word" id="ana-tiles"></div>
+    <div class="answer-slots" id="ana-slots"></div>
+    <div class="feedback-msg" id="ana-feedback" style="display:none"></div>
+    <div class="anagram-btns">
+      <button class="btn-clear-ans" onclick="clearAnagramAnswer()">⌫ Clear</button>
+      <button class="btn-submit-ans" onclick="checkAnagram()">Submit ✓</button>
+    </div>
+    <button class="next-btn" id="ana-next-btn" style="display:none;background:var(--accent2);color:#fff;margin-top:0.75rem" onclick="anagramNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     GAME 4 – GATE LOGIC
+══════════════════════════════════════════ -->
+<div id="screen-truthtable" class="screen">
+  <div class="game-screen">
+    <div class="game-topbar">
+      <button class="back-btn" onclick="goHub()">← Hub</button>
+      <span class="game-title" style="color:var(--accent4)">⊕ Gate Logic</span>
+      <span class="score-badge" id="tt-score-badge">0 / 6</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="tt-progress" style="background:var(--accent4);width:0%"></div></div>
+    <div class="gate-display">
+      <div class="gate-name" id="tt-gate-name">AND</div>
+      <div class="gate-desc" id="tt-gate-desc">Output is 1 only when both inputs are 1</div>
+    </div>
+    <div class="question-card" style="padding:1rem 1.2rem">
+      <div class="question-label" style="color:var(--accent4);margin-bottom:0.8rem" id="tt-q-label">Gate 1 of 6 — tap ? to fill outputs</div>
+      <table class="truth-table" id="tt-table"></table>
+    </div>
+    <div class="feedback-msg" id="tt-feedback" style="display:none"></div>
+    <button class="tt-check-btn" id="tt-check-btn" onclick="checkTruthTable()">Check Table</button>
+    <button class="next-btn" id="tt-next-btn" style="display:none;background:var(--accent4)" onclick="ttNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     GAME 5 – TRACE THE CODE
+══════════════════════════════════════════ -->
+<div id="screen-trace" class="screen">
+  <div class="game-screen">
+    <div class="game-topbar">
+      <button class="back-btn" onclick="goHub()">← Hub</button>
+      <span class="game-title" style="color:var(--accent5)">🐍 Trace the Code</span>
+      <span class="score-badge" id="trace-score-badge">0 pts</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="trace-progress" style="background:var(--accent5);width:0%"></div></div>
+    <div class="question-card">
+      <div class="question-label" style="color:var(--accent5)" id="trace-q-label">Snippet 1 of 8</div>
+      <div class="question-text">What does this code print?</div>
+      <div class="code-block" id="trace-code"></div>
+    </div>
+    <div class="trace-options" id="trace-options"></div>
+    <div class="feedback-msg" id="trace-feedback" style="display:none"></div>
+    <button class="next-btn" id="trace-next" style="display:none;background:var(--accent5);color:#000" onclick="traceNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     RESULTS SCREEN
+══════════════════════════════════════════ -->
+<div id="screen-results" class="screen">
+  <div class="game-screen">
+    <div class="results-card">
+      <div style="font-size:3rem;margin-bottom:0.5rem" id="res-emoji">🎉</div>
+      <div class="results-score" id="res-score">8/10</div>
+      <div class="results-label" id="res-label">Quiz Blitz complete</div>
+      <div class="results-grade" id="res-grade">⭐ Great work!</div>
+      <div class="results-btns">
+        <button class="results-btns button btn-play-again" onclick="replayGame()">Play Again</button>
+        <button class="results-btns button btn-hub" onclick="goHub()">← All Games</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   SCREEN MANAGEMENT
+═══════════════════════════════════════════════ */
+let currentGame = null;
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHub() {
+  clearAllTimers();
+  showScreen('hub');
+}
+
+function startGame(name) {
+  currentGame = name;
+  clearAllTimers();
+  if (name === 'quiz')       initQuiz();
+  else if (name === 'binary') initBinary();
+  else if (name === 'anagram') initAnagram();
+  else if (name === 'truthtable') initTruthTable();
+  else if (name === 'trace') initTrace();
+}
+
+function replayGame() { startGame(currentGame); }
+
+let allTimers = [];
+function clearAllTimers() {
+  allTimers.forEach(t => { clearTimeout(t); clearInterval(t); });
+  allTimers = [];
+}
+function safeTimeout(fn, ms) { const t = setTimeout(fn, ms); allTimers.push(t); return t; }
+function safeInterval(fn, ms) { const t = setInterval(fn, ms); allTimers.push(t); return t; }
+
+function showResults(score, total, gameName) {
+  const pct = score / total;
+  const emoji = pct === 1 ? '🏆' : pct >= 0.7 ? '🎉' : pct >= 0.4 ? '👍' : '📚';
+  const grade = pct === 1 ? '⭐ Perfect score!' : pct >= 0.7 ? '⭐ Great work!' : pct >= 0.4 ? '👍 Good effort!' : '📚 Keep studying!';
+  const gradeColors = { '🏆': '#ffd93d', '🎉': '#00d4aa', '👍': '#a78bfa', '📚': '#ff6b6b' };
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-score').textContent = score + ' / ' + total;
+  document.getElementById('res-label').textContent = gameName + ' complete';
+  const g = document.getElementById('res-grade');
+  g.textContent = grade;
+  g.style.background = gradeColors[emoji] + '20';
+  g.style.color = gradeColors[emoji];
+  g.style.border = '1px solid ' + gradeColors[emoji] + '50';
+  showScreen('screen-results');
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 1 – QUIZ BLITZ
+═══════════════════════════════════════════════ */
+const quizData = [
+  { q: "What does CPU stand for?", opts: ["Central Processing Unit","Central Program Utility","Computer Processing Unit","Core Program Unit"], ans: 0 },
+  { q: "Which data structure operates on LIFO (Last In, First Out)?", opts: ["Queue","Array","Stack","Linked List"], ans: 2 },
+  { q: "In binary, what is 1010 in decimal?", opts: ["8","10","12","14"], ans: 1 },
+  { q: "What does HTML stand for?", opts: ["Hypertext Markup Language","High Tech Modern Language","Hyperlink Text Management Layer","Hyper Transfer Markup Logic"], ans: 0 },
+  { q: "Which layer of the OSI model handles routing between networks?", opts: ["Data Link","Transport","Network","Session"], ans: 2 },
+  { q: "What is the Big-O time complexity of binary search?", opts: ["O(n)","O(n²)","O(log n)","O(1)"], ans: 2 },
+  { q: "Which of these is NOT a programming paradigm?", opts: ["Object-Oriented","Functional","Sequential","Procedural"], ans: 2 },
+  { q: "What does RAM stand for?", opts: ["Read Access Memory","Random Access Memory","Rapid Action Module","Real Application Memory"], ans: 1 },
+  { q: "In hexadecimal, what decimal value does 'F' represent?", opts: ["14","15","16","17"], ans: 1 },
+  { q: "Which protocol is used to send email?", opts: ["HTTP","FTP","SMTP","DNS"], ans: 2 },
+];
+
+let quizState = {};
+
+function initQuiz() {
+  quizState = { idx: 0, score: 0, answered: false };
+  showScreen('screen-quiz');
+  renderQuiz();
+}
+
+function renderQuiz() {
+  const { idx } = quizState;
+  const q = quizData[idx];
+  document.getElementById('quiz-q-label').textContent = `Question ${idx+1} of ${quizData.length}`;
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-progress').style.width = (idx / quizData.length * 100) + '%';
+  document.getElementById('quiz-score-badge').textContent = quizState.score + ' pts';
+  document.getElementById('quiz-feedback').style.display = 'none';
+  document.getElementById('quiz-next').style.display = 'none';
+  quizState.answered = false;
+
+  const labels = ['A','B','C','D'];
+  const container = document.getElementById('quiz-options');
+  container.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="opt-letter">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectQuiz(i, btn);
+    container.appendChild(btn);
+  });
+}
+
+function selectQuiz(chosen, btn) {
+  if (quizState.answered) return;
+  quizState.answered = true;
+  const correct = quizData[quizState.idx].ans;
+  const btns = document.querySelectorAll('#quiz-options .option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('quiz-feedback');
+  fb.style.display = 'block';
+
+  if (chosen === correct) {
+    btn.classList.add('correct');
+    quizState.score++;
+    document.getElementById('quiz-score-badge').textContent = quizState.score + ' pts';
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback-msg good';
+  } else {
+    btn.classList.add('wrong');
+    btns[correct].classList.add('correct');
+    fb.textContent = '✗ Wrong — the correct answer was highlighted.';
+    fb.className = 'feedback-msg bad';
+  }
+
+  const nextBtn = document.getElementById('quiz-next');
+  nextBtn.textContent = quizState.idx + 1 < quizData.length ? 'Next →' : 'See Results →';
+  nextBtn.style.display = 'block';
+}
+
+function quizNext() {
+  quizState.idx++;
+  if (quizState.idx >= quizData.length) {
+    showResults(quizState.score, quizData.length, 'Quiz Blitz');
+  } else {
+    renderQuiz();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 2 – BINARY BLASTER
+═══════════════════════════════════════════════ */
+const binaryNumbers = [42, 15, 100, 7, 200, 55, 128, 33];
+const BITS = 8;
+const BIT_VALS = [128, 64, 32, 16, 8, 4, 2, 1];
+const TIMER_SEC = 15;
+const CIRCUMFERENCE = 2 * Math.PI * 30; // r=30
+
+let binState = {};
+
+function initBinary() {
+  binState = { idx: 0, score: 0, bits: new Array(BITS).fill(0), timerLeft: TIMER_SEC, answered: false };
+  showScreen('screen-binary');
+  buildBitLabels();
+  renderBinary();
+}
+
+function buildBitLabels() {
+  const cont = document.getElementById('bit-labels');
+  cont.innerHTML = '';
+  BIT_VALS.forEach(v => {
+    const d = document.createElement('div');
+    d.className = 'bit-label-item';
+    d.textContent = v;
+    cont.appendChild(d);
+  });
+}
+
+function renderBinary() {
+  const { idx } = binState;
+  document.getElementById('bin-decimal').textContent = binaryNumbers[idx];
+  document.getElementById('bin-progress').style.width = (idx / binaryNumbers.length * 100) + '%';
+  document.getElementById('bin-score-badge').textContent = binState.score + ' / ' + binaryNumbers.length;
+  document.getElementById('bin-feedback').style.display = 'none';
+  document.getElementById('bin-check-btn').style.display = 'block';
+  document.getElementById('bin-next-btn').style.display = 'none';
+  binState.bits = new Array(BITS).fill(0);
+  binState.answered = false;
+  renderBitBoxes();
+  startBinaryTimer();
+}
+
+function renderBitBoxes() {
+  const cont = document.getElementById('bit-boxes');
+  cont.innerHTML = '';
+  binState.bits.forEach((bit, i) => {
+    const box = document.createElement('div');
+    box.className = 'bit-box' + (bit ? ' one' : '');
+    box.textContent = bit;
+    box.onclick = () => toggleBit(i);
+    box.id = 'bit-' + i;
+    cont.appendChild(box);
+  });
+}
+
+function toggleBit(i) {
+  if (binState.answered) return;
+  binState.bits[i] = binState.bits[i] ? 0 : 1;
+  const box = document.getElementById('bit-' + i);
+  box.textContent = binState.bits[i];
+  box.classList.toggle('one', !!binState.bits[i]);
+  box.classList.add('pop');
+  setTimeout(() => box.classList.remove('pop'), 250);
+}
+
+function startBinaryTimer() {
+  clearAllTimers();
+  binState.timerLeft = TIMER_SEC;
+  updateTimerRing(TIMER_SEC);
+
+  const iv = safeInterval(() => {
+    binState.timerLeft--;
+    updateTimerRing(binState.timerLeft);
+    if (binState.timerLeft <= 0) {
+      clearInterval(iv);
+      if (!binState.answered) timeOutBinary();
+    }
+  }, 1000);
+}
+
+function updateTimerRing(t) {
+  document.getElementById('bin-timer-num').textContent = t;
+  const circle = document.getElementById('bin-timer-circle');
+  const offset = CIRCUMFERENCE * (1 - t / TIMER_SEC);
+  circle.style.strokeDashoffset = offset;
+  circle.style.stroke = t <= 5 ? 'var(--accent2)' : 'var(--accent3)';
+  document.getElementById('bin-timer-num').style.color = t <= 5 ? 'var(--accent2)' : 'var(--accent3)';
+}
+
+function timeOutBinary() {
+  binState.answered = true;
+  clearAllTimers();
+  const correct = decimalToBinaryArray(binaryNumbers[binState.idx]);
+  binState.bits = correct;
+  renderBitBoxes();
+  const fb = document.getElementById('bin-feedback');
+  fb.textContent = '⏰ Time up! Correct answer shown.';
+  fb.className = 'feedback-msg bad';
+  fb.style.display = 'block';
+  document.getElementById('bin-check-btn').style.display = 'none';
+  document.getElementById('bin-next-btn').style.display = 'block';
+}
+
+function decimalToBinaryArray(n) {
+  return BIT_VALS.map(v => (n >= v) ? (n -= v, 1) : 0);
+}
+
+function checkBinary() {
+  if (binState.answered) return;
+  clearAllTimers();
+  binState.answered = true;
+  const correct = decimalToBinaryArray(binaryNumbers[binState.idx]);
+  const isRight = binState.bits.every((b, i) => b === correct[i]);
+  const fb = document.getElementById('bin-feedback');
+  fb.style.display = 'block';
+  document.getElementById('bin-check-btn').style.display = 'none';
+  document.getElementById('bin-next-btn').style.display = 'block';
+
+  if (isRight) {
+    binState.score++;
+    document.getElementById('bin-score-badge').textContent = binState.score + ' / ' + binaryNumbers.length;
+    fb.textContent = '✓ Correct! ' + binaryNumbers[binState.idx] + ' in binary is ' + correct.join('');
+    fb.className = 'feedback-msg good';
+  } else {
+    fb.textContent = '✗ Wrong. Correct: ' + correct.join('') + '  (You had: ' + binState.bits.join('') + ')';
+    fb.className = 'feedback-msg bad';
+  }
+}
+
+function binaryNext() {
+  binState.idx++;
+  if (binState.idx >= binaryNumbers.length) {
+    showResults(binState.score, binaryNumbers.length, 'Binary Blaster');
+  } else {
+    renderBinary();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 3 – CODE ANAGRAM
+═══════════════════════════════════════════════ */
+const anagramData = [
+  { word: 'ALGORITHM', hint: 'A step-by-step set of instructions to solve a problem' },
+  { word: 'VARIABLE',  hint: 'A named storage location whose value can change' },
+  { word: 'COMPILER',  hint: 'Translates high-level code into machine code' },
+  { word: 'RECURSION', hint: 'When a function calls itself' },
+  { word: 'BOOLEAN',   hint: 'A data type with only true or false values' },
+  { word: 'PROTOCOL',  hint: 'A set of rules for network communication' },
+  { word: 'FIREWALL',  hint: 'Network security system that monitors traffic' },
+  { word: 'ITERATION', hint: 'Repeating a block of code using a loop' },
+];
+
+let anaState = {};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initAnagram() {
+  anaState = { idx: 0, score: 0, shuffled: [], chosen: [] };
+  showScreen('screen-anagram');
+  renderAnagram();
+}
+
+function renderAnagram() {
+  const { idx } = anaState;
+  const entry = anagramData[idx];
+  document.getElementById('ana-q-label').textContent = `Word ${idx+1} of ${anagramData.length}`;
+  document.getElementById('ana-hint').textContent = 'Hint: ' + entry.hint;
+  document.getElementById('ana-progress').style.width = (idx / anagramData.length * 100) + '%';
+  document.getElementById('ana-score-badge').textContent = anaState.score + ' / ' + anagramData.length;
+  document.getElementById('ana-feedback').style.display = 'none';
+  document.getElementById('ana-next-btn').style.display = 'none';
+
+  let scrambled = shuffle(entry.word.split(''));
+  // ensure scrambled ≠ original
+  while (scrambled.join('') === entry.word) scrambled = shuffle(entry.word.split(''));
+
+  anaState.shuffled = scrambled;
+  anaState.chosen = [];
+  anaState.answered = false;
+
+  renderAnagramTiles();
+}
+
+function renderAnagramTiles() {
+  const entry = anagramData[anaState.idx];
+  const cont = document.getElementById('ana-tiles');
+  cont.innerHTML = '';
+  anaState.shuffled.forEach((letter, i) => {
+    const tile = document.createElement('div');
+    tile.className = 'letter-tile' + (anaState.chosen.some(c => c.from === i) ? ' used' : '');
+    tile.textContent = letter;
+    tile.onclick = () => { if (!anaState.answered) pickLetter(i); };
+    cont.appendChild(tile);
+  });
+
+  const slots = document.getElementById('ana-slots');
+  slots.innerHTML = '';
+  for (let i = 0; i < entry.word.length; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'answer-slot';
+    const c = anaState.chosen[i];
+    slot.textContent = c ? c.letter : '';
+    slot.onclick = () => { if (!anaState.answered && c) removeFromSlot(i); };
+    slots.appendChild(slot);
+  }
+}
+
+function pickLetter(tileIdx) {
+  if (anaState.chosen.some(c => c.from === tileIdx)) return;
+  const letter = anaState.shuffled[tileIdx];
+  if (anaState.chosen.length < anagramData[anaState.idx].word.length) {
+    anaState.chosen.push({ letter, from: tileIdx });
+    renderAnagramTiles();
+  }
+}
+
+function removeFromSlot(slotIdx) {
+  anaState.chosen.splice(slotIdx, 1);
+  renderAnagramTiles();
+}
+
+function clearAnagramAnswer() {
+  anaState.chosen = [];
+  renderAnagramTiles();
+}
+
+function checkAnagram() {
+  if (anaState.answered) return;
+  const answer = anaState.chosen.map(c => c.letter).join('');
+  const correct = anagramData[anaState.idx].word;
+  if (answer.length < correct.length) {
+    const fb = document.getElementById('ana-feedback');
+    fb.textContent = '⚠ Fill all ' + correct.length + ' letters first.';
+    fb.className = 'feedback-msg bad';
+    fb.style.display = 'block';
+    return;
+  }
+  anaState.answered = true;
+  const fb = document.getElementById('ana-feedback');
+  fb.style.display = 'block';
+  document.getElementById('ana-next-btn').style.display = 'block';
+
+  if (answer === correct) {
+    anaState.score++;
+    document.getElementById('ana-score-badge').textContent = anaState.score + ' / ' + anagramData.length;
+    fb.textContent = '✓ Correct! The word was ' + correct;
+    fb.className = 'feedback-msg good';
+  } else {
+    fb.textContent = '✗ Not quite. The word was ' + correct + ' (you had: ' + answer + ')';
+    fb.className = 'feedback-msg bad';
+  }
+}
+
+function anagramNext() {
+  anaState.idx++;
+  if (anaState.idx >= anagramData.length) {
+    showResults(anaState.score, anagramData.length, 'Code Anagram');
+  } else {
+    renderAnagram();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 4 – GATE LOGIC
+═══════════════════════════════════════════════ */
+const gates = [
+  {
+    name: 'AND', desc: 'Output is 1 only when BOTH inputs are 1',
+    rows: [[0,0,0],[0,1,0],[1,0,0],[1,1,1]], hidden: [0,1,2,3]
+  },
+  {
+    name: 'OR', desc: 'Output is 1 when AT LEAST ONE input is 1',
+    rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,1]], hidden: [0,1,2,3]
+  },
+  {
+    name: 'NOT', desc: 'Output is the OPPOSITE of the single input',
+    rows: [[0,1],[1,0]], hidden: [0,1], single: true
+  },
+  {
+    name: 'NAND', desc: 'Output is 0 ONLY when both inputs are 1',
+    rows: [[0,0,1],[0,1,1],[1,0,1],[1,1,0]], hidden: [0,1,2,3]
+  },
+  {
+    name: 'NOR', desc: 'Output is 1 ONLY when both inputs are 0',
+    rows: [[0,0,1],[0,1,0],[1,0,0],[1,1,0]], hidden: [0,1,2,3]
+  },
+  {
+    name: 'XOR', desc: 'Output is 1 when inputs are DIFFERENT',
+    rows: [[0,0,0],[0,1,1],[1,0,1],[1,1,0]], hidden: [0,1,2,3]
+  },
+];
+
+let ttState = {};
+
+function initTruthTable() {
+  ttState = { idx: 0, score: 0, userAnswers: {}, answered: false };
+  showScreen('screen-truthtable');
+  renderTruthTable();
+}
+
+function renderTruthTable() {
+  const gate = gates[ttState.idx];
+  document.getElementById('tt-gate-name').textContent = gate.name;
+  document.getElementById('tt-gate-desc').textContent = gate.desc;
+  document.getElementById('tt-q-label').textContent = `Gate ${ttState.idx+1} of ${gates.length} — tap ? to fill outputs`;
+  document.getElementById('tt-progress').style.width = (ttState.idx / gates.length * 100) + '%';
+  document.getElementById('tt-score-badge').textContent = ttState.score + ' / ' + gates.length;
+  document.getElementById('tt-feedback').style.display = 'none';
+  document.getElementById('tt-next-btn').style.display = 'none';
+  document.getElementById('tt-check-btn').style.display = 'block';
+  ttState.userAnswers = {};
+  ttState.answered = false;
+
+  const table = document.getElementById('tt-table');
+  table.innerHTML = '';
+  const header = table.insertRow();
+  const cols = gate.single ? ['INPUT A', 'OUTPUT'] : ['INPUT A', 'INPUT B', 'OUTPUT'];
+  cols.forEach(c => {
+    const th = document.createElement('th');
+    th.textContent = c;
+    header.appendChild(th);
+  });
+
+  gate.rows.forEach((row, ri) => {
+    const tr = table.insertRow();
+    const inputs = gate.single ? [row[0]] : [row[0], row[1]];
+    inputs.forEach(val => {
+      const td = tr.insertCell();
+      td.className = 'input-val';
+      td.textContent = val;
+    });
+    const outTd = tr.insertCell();
+    outTd.style.textAlign = 'center';
+    if (gate.hidden.includes(ri)) {
+      const btn = document.createElement('button');
+      btn.className = 'tt-btn';
+      btn.textContent = '?';
+      btn.id = 'tt-' + ri;
+      btn.onclick = () => cycleTT(ri, btn);
+      outTd.appendChild(btn);
+    } else {
+      outTd.textContent = gate.single ? row[1] : row[2];
+    }
+  });
+}
+
+function cycleTT(rowIdx, btn) {
+  if (ttState.answered) return;
+  const current = ttState.userAnswers[rowIdx];
+  if (current === undefined) { ttState.userAnswers[rowIdx] = 1; btn.textContent = '1'; btn.className = 'tt-btn selected-1'; }
+  else if (current === 1)    { ttState.userAnswers[rowIdx] = 0; btn.textContent = '0'; btn.className = 'tt-btn selected-0'; }
+  else                       { delete ttState.userAnswers[rowIdx]; btn.textContent = '?'; btn.className = 'tt-btn'; }
+}
+
+function checkTruthTable() {
+  const gate = gates[ttState.idx];
+  const allFilled = gate.hidden.every(ri => ttState.userAnswers[ri] !== undefined);
+  if (!allFilled) {
+    const fb = document.getElementById('tt-feedback');
+    fb.textContent = '⚠ Fill in all ? cells first.';
+    fb.className = 'feedback-msg bad';
+    fb.style.display = 'block';
+    return;
+  }
+  ttState.answered = true;
+  let allRight = true;
+  gate.hidden.forEach(ri => {
+    const correctVal = gate.single ? gate.rows[ri][1] : gate.rows[ri][2];
+    const btn = document.getElementById('tt-' + ri);
+    btn.disabled = true;
+    if (ttState.userAnswers[ri] === correctVal) {
+      btn.className = 'tt-btn reveal-correct';
+      btn.textContent = correctVal;
+    } else {
+      btn.className = 'tt-btn reveal-wrong';
+      btn.textContent = '✗' + correctVal;
+      allRight = false;
+    }
+  });
+
+  const fb = document.getElementById('tt-feedback');
+  fb.style.display = 'block';
+  document.getElementById('tt-check-btn').style.display = 'none';
+  document.getElementById('tt-next-btn').style.display = 'block';
+
+  if (allRight) {
+    ttState.score++;
+    document.getElementById('tt-score-badge').textContent = ttState.score + ' / ' + gates.length;
+    fb.textContent = '✓ All correct! You know your ' + gate.name + ' gate.';
+    fb.className = 'feedback-msg good';
+  } else {
+    fb.textContent = '✗ Some outputs were wrong — correct values are now shown.';
+    fb.className = 'feedback-msg bad';
+  }
+}
+
+function ttNext() {
+  ttState.idx++;
+  if (ttState.idx >= gates.length) {
+    showResults(ttState.score, gates.length, 'Gate Logic');
+  } else {
+    renderTruthTable();
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 5 – TRACE THE CODE
+═══════════════════════════════════════════════ */
+const traceData = [
+  {
+    code: `x = 5\ny = 3\nprint(x + y)`,
+    answer: '8',
+    options: ['8', '53', '15', 'Error']
+  },
+  {
+    code: `for i in range(3):\n    print(i)`,
+    answer: '0\n1\n2',
+    options: ['0\n1\n2', '1\n2\n3', '0\n1\n2\n3', '1\n2']
+  },
+  {
+    code: `word = "hello"\nprint(len(word))`,
+    answer: '5',
+    options: ['4', '5', '6', 'hello']
+  },
+  {
+    code: `nums = [1, 2, 3, 4]\nprint(nums[2])`,
+    answer: '3',
+    options: ['1', '2', '3', '4']
+  },
+  {
+    code: `x = 10\nif x > 5:\n    print("big")\nelse:\n    print("small")`,
+    answer: 'big',
+    options: ['big', 'small', '10', 'True']
+  },
+  {
+    code: `total = 0\nfor n in [1,2,3,4,5]:\n    total += n\nprint(total)`,
+    answer: '15',
+    options: ['10', '14', '15', '20']
+  },
+  {
+    code: `s = "Python"\nprint(s[0] + s[-1])`,
+    answer: 'Pn',
+    options: ['Py', 'Pn', 'on', 'P']
+  },
+  {
+    code: `def double(n):\n    return n * 2\nprint(double(7))`,
+    answer: '14',
+    options: ['7', '14', '49', '77']
+  },
+];
+
+let traceState = {};
+
+function initTrace() {
+  traceState = { idx: 0, score: 0, answered: false };
+  showScreen('screen-trace');
+  renderTrace();
+}
+
+function renderTrace() {
+  const { idx } = traceState;
+  const q = traceData[idx];
+  document.getElementById('trace-q-label').textContent = `Snippet ${idx+1} of ${traceData.length}`;
+  document.getElementById('trace-progress').style.width = (idx / traceData.length * 100) + '%';
+  document.getElementById('trace-score-badge').textContent = traceState.score + ' pts';
+  document.getElementById('trace-code').textContent = q.code;
+  document.getElementById('trace-feedback').style.display = 'none';
+  document.getElementById('trace-next').style.display = 'none';
+  traceState.answered = false;
+
+  const cont = document.getElementById('trace-options');
+  cont.innerHTML = '';
+  const shuffledOpts = shuffle(q.options.map((o, i) => ({ label: o, isAnswer: o === q.answer })));
+  shuffledOpts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'trace-opt';
+    btn.textContent = opt.label.replace(/\n/g, ' / ');
+    btn.onclick = () => selectTrace(opt, btn);
+    cont.appendChild(btn);
+  });
+}
+
+function selectTrace(opt, btn) {
+  if (traceState.answered) return;
+  traceState.answered = true;
+  const btns = document.querySelectorAll('#trace-options .trace-opt');
+  btns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('trace-feedback');
+  fb.style.display = 'block';
+
+  if (opt.isAnswer) {
+    btn.classList.add('correct');
+    traceState.score++;
+    document.getElementById('trace-score-badge').textContent = traceState.score + ' pts';
+    fb.textContent = '✓ Correct output!';
+    fb.className = 'feedback-msg good';
+  } else {
+    btn.classList.add('wrong');
+    btns.forEach(b => {
+      if (b.textContent === traceData[traceState.idx].answer.replace(/\n/g, ' / ')) b.classList.add('correct');
+    });
+    fb.textContent = '✗ Wrong — the correct output is highlighted.';
+    fb.className = 'feedback-msg bad';
+  }
+
+  const nxt = document.getElementById('trace-next');
+  nxt.textContent = traceState.idx + 1 < traceData.length ? 'Next →' : 'See Results →';
+  nxt.style.display = 'block';
+}
+
+function traceNext() {
+  traceState.idx++;
+  if (traceState.idx >= traceData.length) {
+    showResults(traceState.score, traceData.length, 'Trace the Code');
+  } else {
+    renderTrace();
+  }
+}
+</script>
+</body>
+</html>
